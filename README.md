@@ -1,23 +1,67 @@
-# Educational Diagram Finder
+# Lumen: see it, get it, remember it
 
-A Flask web app that helps school students find a clear diagram and a short explanation for any topic in their syllabus.
+Pick any school topic and get, in one place:
+
+- labelled diagrams, each with its source;
+- an explanation pitched at your grade;
+- a concept map, flashcards and a quick quiz;
+- a printable worksheet.
+
+This is version 2 of my 2025 *Educational Diagram Finder*. The original Flask app (accounts, roles, SerpAPI search, Llama captions) is kept in [`v1/`](v1/).
 
 ## Features
 
-- **Syllabus browser:** pick a grade, a subject and a topic from `topics.json` (for example, Grade 5 → Science → Photosynthesis).
-- **Diagram search:** finds a diagram for `"<grade> <subject> <topic> diagram"` through an image-search API.
-- **Explanation:** generates a short, student-facing explanation of the topic with Llama 3.3 70B through the Together AI API.
-- **Accounts and roles:** student and teacher accounts with hashed passwords (SQLite) and 30-minute sessions.
-- **Teacher approval:** teachers can approve a custom prompt, which then becomes a topic available to students.
+- **Syllabus browser.** Grades 5 to 10, Science and Social Studies subjects, about 620 topics (`data/topics.json`, from v1). Free-text search works for any topic.
+- **Diagrams from three sources:**
+  - *Web*: Google Images through SerpAPI (v1's source), now with safe search always on;
+  - *Openly licensed*: Wikimedia Commons, with licence and author shown and English diagrams preferred;
+  - *AI illustration*: a FLUX image generated on demand, marked as AI-generated and drawn without labels, since image models get text wrong.
+- **Explanation for your grade.** Streamed as it is written, in five sections:
+  - In one line;
+  - The big idea;
+  - Reading the diagram (what each part shows);
+  - In real life;
+  - Watch out (a common mistake).
+  
+  It is written in second person, as in v1's captions.
+- **Concept map.** The LLM proposes nodes and relations, and they are drawn as a draggable force-directed map.
+- **Flashcards** (flip, shuffle) and a **5-question quiz** with explanations, a score and confetti.
+- **Teacher tools:**
+  - a one-click printable worksheet: diagram, key terms, explanation, quiz, a space to write, and an answer key on a separate page;
+  - custom topics, which replace v1's "teacher approved" prompts and are saved in the browser.
+- **Built for a public demo:**
+  - every result is cached for 7 days;
+  - per-IP rate limits;
+  - daily caps on LLM and image calls, and a monthly SerpAPI cap (the free plan allows 100 searches a month). Once the cap is reached, web search falls back to Wikimedia Commons automatically.
+- **Interface:** light and dark themes, mobile layout, shareable links (`#/t/Grade 6/Science/Water cycle`), and arrow keys to step through diagrams.
 
 ## Stack
 
-Python · Flask · SQLite · Together AI (Llama 3.3 70B) · Jinja2 templates · Gunicorn (Procfile for Heroku-style deployment)
+Python 3.12 · FastAPI · httpx · server-sent events. The front end is vanilla HTML/CSS/JS with no build step. Together AI provides the LLM (Llama 3.3 70B) and images (FLUX.1 schnell); any OpenAI-compatible API works. Docker is used for deployment.
 
-## Running it
+## Run it
 
 ```bash
+python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-export TOGETHER_API_KEY=...        # plus the key for the image-search API used in app.py
-python app.py
+export TOGETHER_API_KEY=...     # explanations, study tools, illustrations
+export SERP_API_KEY=...         # optional: web diagrams (otherwise Wikimedia Commons)
+uvicorn app.main:app --reload
+```
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `TOGETHER_API_KEY` / `LLM_API_KEY` | none | LLM and image API key |
+| `LLM_BASE_URL` | `https://api.together.xyz/v1` | Any OpenAI-compatible endpoint |
+| `LLM_MODEL` / `IMAGE_MODEL` | Llama 3.3 70B Turbo / FLUX.1 schnell | Models |
+| `SERP_API_KEY` | none | Google Images via SerpAPI |
+| `SERP_MONTHLY_CAP` | `90` | Stay inside SerpAPI's free plan |
+| `LLM_DAILY_CAP` / `IMAGE_DAILY_CAP` | `2000` / `60` | Daily limits |
+
+To develop the front end without keys, run `uvicorn tests.mock_llm:app --port 8775` and set `LLM_BASE_URL=http://127.0.0.1:8775/v1 LLM_API_KEY=test`.
+
+## Tests
+
+```bash
+pip install pytest && pytest -q
 ```

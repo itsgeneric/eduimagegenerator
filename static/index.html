@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen: see it, get it, remember it</title>
+<meta name="description" content="Pick any school topic and get labelled diagrams, a grade-level explanation, a concept map, flashcards and a quiz, plus a printable worksheet.">
+<meta property="og:title" content="Lumen: visual study cards for any school topic">
+<meta property="og:description" content="Diagrams, explanations, concept maps, flashcards and quizzes for Grades 5 to 10.">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/app.css">
+<script>try{var t=localStorage.getItem("lumen-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#/" aria-label="Lumen home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4f46e5"/><path d="M16 6.5a7 7 0 0 0-4 12.7V22h8v-2.8A7 7 0 0 0 16 6.5Z" fill="#fcd34d"/><path d="M13 24.5h6M14 27h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>Lumen</span>
+  </a>
+  <nav class="top-nav">
+    <a href="#/browse">Browse syllabus</a>
+    <a href="https://github.com/itsgeneric/eduimagegenerator" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sun" d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/><path class="moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+  </nav>
+</header>
+
+<!-- HOME -->
+<main id="v-home" class="view">
+  <section class="hero">
+    <div class="shapes" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></div>
+    <p class="kicker">For Grades 5 to 10 · Science &amp; Social Studies</p>
+    <h1>See it. Get it. <em>Remember it.</em></h1>
+    <p class="lede">Type any topic. Lumen finds clear labelled diagrams, explains them at your grade level, and turns the topic into a concept map, flashcards and a quick quiz.</p>
+    <form class="search" id="search" autocomplete="off">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="text" placeholder="Try “Water cycle” or “French Revolution”" aria-label="Topic" maxlength="80" required>
+      <select id="grade" aria-label="Grade"></select>
+      <button type="submit">Learn it</button>
+    </form>
+    <div class="popular" id="popular"></div>
+  </section>
+
+  <section class="tour" aria-label="What you get">
+    <article><span class="t-ic c1"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg></span><h3>Real diagrams</h3><p>Labelled diagrams from the web and openly licensed ones from Wikimedia Commons, always with the source.</p></article>
+    <article><span class="t-ic c2"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg></span><h3>Explained for you</h3><p>A grade-level explanation that walks you through what each part of the diagram shows.</p></article>
+    <article><span class="t-ic c3"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7l7.5.5M7.3 8.2l3.6 7.6M16.8 9.2l-3.6 6.6"/></svg></span><h3>Concept map</h3><p>How the ideas connect, drawn as a map you can drag around.</p></article>
+    <article><span class="t-ic c4"><svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span><h3>Flashcards &amp; quiz</h3><p>Flip through key terms, then test yourself. Teachers can print it all as a worksheet.</p></article>
+  </section>
+  <footer class="foot">Built by <a href="https://anirudhr.me">Anirudh R</a> · <a href="https://anirudhr.tech">more projects</a> · AI text and illustrations can contain mistakes; check with your textbook.</footer>
+</main>
+
+<!-- BROWSE -->
+<main id="v-browse" class="view" hidden>
+  <section class="browse wrap">
+    <h2>Browse the syllabus</h2>
+    <p class="muted">Pick a grade and subject, then a topic. Topics you add yourself are saved in this browser.</p>
+    <div class="tabs" id="b-grades" role="tablist" aria-label="Grade"></div>
+    <div class="tabs sub" id="b-subjects" role="tablist" aria-label="Subject"></div>
+    <div class="topic-grid" id="b-topics"></div>
+    <form class="add-topic" id="add-topic" autocomplete="off">
+      <input id="add-name" type="text" placeholder="Add your own topic to this subject" maxlength="80" aria-label="New topic">
+      <button type="submit">Add topic</button>
+    </form>
+  </section>
+</main>
+
+<!-- TOPIC -->
+<main id="v-topic" class="view" hidden>
+  <section class="wrap">
+    <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+    <div class="t-head">
+      <h1 id="t-title"></h1>
+      <div class="t-actions">
+        <button class="btn" type="button" id="share">Share</button>
+        <button class="btn" type="button" id="print">Print worksheet</button>
+      </div>
+    </div>
+
+    <div class="t-grid">
+      <section class="card viewer" aria-label="Diagrams">
+        <div class="src-tabs" role="tablist" aria-label="Diagram source">
+          <button role="tab" aria-selected="true" data-src="web">Web diagrams</button>
+          <button role="tab" aria-selected="false" data-src="commons">Openly licensed</button>
+          <button role="tab" aria-selected="false" data-src="draw">AI illustration</button>
+        </div>
+        <div class="stage" id="stage"><div class="sk-img"></div></div>
+        <div class="cap" id="cap"></div>
+        <div class="thumbs" id="thumbs"></div>
+        <p class="note" id="img-note" hidden></p>
+      </section>
+
+      <section class="card explain" aria-label="Explanation">
+        <div class="card-h"><h2>Explained</h2><span class="tag" id="lvl"></span></div>
+        <div class="md" id="explain"><div class="sk"></div><div class="sk"></div><div class="sk s"></div><div class="sk"></div><div class="sk s"></div></div>
+      </section>
+    </div>
+
+    <div class="fact" id="fact" hidden></div>
+
+    <section class="card map-card" aria-label="Concept map">
+      <div class="card-h"><h2>Concept map</h2><span class="muted sm">Drag the bubbles around</span></div>
+      <svg id="map" role="img" aria-label="Concept map of the topic"></svg>
+      <ul class="map-list" id="map-list"></ul>
+    </section>
+
+    <div class="t-grid2">
+      <section class="card cards" aria-label="Flashcards">
+        <div class="card-h"><h2>Flashcards</h2><span class="muted sm" id="fc-pos"></span></div>
+        <button class="flash" id="flash" type="button" aria-live="polite"><span class="face front" id="fc-front"></span><span class="face back" id="fc-back"></span></button>
+        <div class="fc-ctl"><button class="btn sm" id="fc-prev" type="button">← Prev</button><button class="btn sm" id="fc-shuffle" type="button">Shuffle</button><button class="btn sm" id="fc-next" type="button">Next →</button></div>
+      </section>
+
+      <section class="card quiz" aria-label="Quiz">
+        <div class="card-h"><h2>Quick quiz</h2><div class="dots" id="q-dots"></div></div>
+        <div id="quiz"></div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<div class="lightbox" id="lightbox" hidden><img alt=""><button type="button" aria-label="Close">✕</button></div>
+<div id="print-area" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/static/md.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
