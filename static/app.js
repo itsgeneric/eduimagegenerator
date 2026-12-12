@@ -41,6 +41,7 @@
     g.innerHTML = Object.keys(t).map((k) => `<option${k === "Grade 8" ? " selected" : ""}>${esc(k)}</option>`).join("");
     route();
   });
+  fetch("/api/health").then((r) => r.json()).then((h) => { if (!h.draw) $('.src-tabs [data-src="draw"]').hidden = true; }).catch(() => {});
   $("#popular").innerHTML = POPULAR.map((p) => `<button type="button">${esc(p)}</button>`).join("");
   $$("#popular button").forEach((b) => b.addEventListener("click", () => { location.hash = topicHash(b.textContent, $("#grade").value, ""); }));
   $("#search").addEventListener("submit", (e) => {

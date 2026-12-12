@@ -91,7 +91,8 @@ async def index():
 
 @app.get("/api/health")
 async def health():
-    return {"ok": True, "llm": llm.available(), "web_images": bool(sources.SERP_API_KEY), "draw": llm.available()}
+    return {"ok": True, "llm": llm.available(), "model": llm.MODEL.split("/")[-1] if llm.available() else None,
+            "web_images": bool(sources.SERP_API_KEY), "draw": llm.available() and DAILY_IMAGE_CAP > 0}
 
 
 @app.get("/api/topics")
@@ -125,18 +126,22 @@ async def images(request: Request, topic: str, grade: str = "Grade 8", subject: 
     if img_limit.check(client_ip(request.headers, request.client.host if request.client else "?")):
         raise HTTPException(429, "Too many searches this hour. Try again a little later.")
     items, note = [], None
-    try:
-        if source == "web":
-            if sources.SERP_API_KEY and spend("serp"):
-                q = f"{topic} labelled diagram {subject} {grade.lower()}".strip()
+    if source == "web":
+        if sources.SERP_API_KEY and spend("serp"):
+            q = f"{topic} labelled diagram {subject} {grade.lower()}".strip()
+            try:
                 items = await sources.google_images(q)
-            else:
-                note = "Web image search is resting for this month, so these are openly licensed diagrams instead."
-                items = await sources.commons(topic)
+            except httpx.HTTPError:
+                items = []
+            if not items:
+                note = "Web image search isn't available right now, so these are openly licensed diagrams instead."
         else:
+            note = "Web image search is resting for this month, so these are openly licensed diagrams instead."
+    if not items:
+        try:
             items = await sources.commons(topic)
-    except httpx.HTTPError:
-        raise HTTPException(502, "The image service didn't answer. Please try again.")
+        except httpx.HTTPError:
+            raise HTTPException(502, "The image service didn't answer. Please try again.")
     image_cache.put(key, items)
     return {"items": items, "cached": False, "note": note}
 
