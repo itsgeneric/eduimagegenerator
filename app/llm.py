@@ -71,6 +71,8 @@ IMAGE_MODEL = os.environ.get("IMAGE_MODEL", "black-forest-labs/FLUX.1-schnell")
 
 async def image(prompt: str, *, width: int = 1024, height: int = 768) -> dict:
     """Generate one image. Returns {"url": ...} or {"b64": ...} depending on what the API sends back."""
+    if "gpt-image" in IMAGE_MODEL.lower():
+        width, height = 1536, 1024  # GPT-image only accepts 1024x1024, 1536x1024 or 1024x1536
     body = {"model": IMAGE_MODEL, "prompt": prompt, "width": width, "height": height, "n": 1}
     if "schnell" in IMAGE_MODEL.lower():
         body["steps"] = 4  # schnell is distilled for few steps; other models use their own defaults
