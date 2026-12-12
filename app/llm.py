@@ -6,6 +6,7 @@ Works with reasoning ("thinking") models too: LLM_EXTRA adds provider options to
 """
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
@@ -118,7 +119,7 @@ IMAGE_MODEL = os.environ.get("IMAGE_MODEL", "black-forest-labs/FLUX.1-schnell")
 
 
 async def image(prompt: str, *, width: int = 1024, height: int = 768) -> dict:
-    """Generate one image. Returns {"url": ...} or {"b64": ...} depending on what the API sends back."""
+    """Generate one image and return it inline as {"b64": ..., "mime": ...}."""
     if "gpt-image" in IMAGE_MODEL.lower():
         width, height = 1536, 1024  # GPT-image only accepts 1024x1024, 1536x1024 or 1024x1536
     body = {"model": IMAGE_MODEL, "prompt": prompt, "width": width, "height": height, "n": 1}
@@ -128,4 +129,10 @@ async def image(prompt: str, *, width: int = 1024, height: int = 768) -> dict:
         r = await c.post(f"{BASE_URL}/images/generations", headers=_headers(), json=body)
         r.raise_for_status()
         d = r.json()["data"][0]
-        return {"url": d["url"]} if d.get("url") else {"b64": d.get("b64_json", "")}
+        if d.get("b64_json"):
+            return {"b64": d["b64_json"], "mime": "image/png"}
+        # provider links are temporary: download now so the cached result keeps working
+        img = await c.get(d["url"])
+        img.raise_for_status()
+        mime = img.headers.get("content-type", "image/jpeg").split(";")[0]
+        return {"b64": base64.b64encode(img.content).decode(), "mime": mime}

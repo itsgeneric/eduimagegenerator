@@ -54,6 +54,7 @@ class LRU(OrderedDict):
 
 
 image_cache = LRU(800, 7 * 86400)
+draw_cache = LRU(40, 7 * 86400)  # generated pictures are ~0.3-1 MB each, so keep few
 text_cache = LRU(800, 7 * 86400)
 
 
@@ -262,7 +263,7 @@ async def study(body: TopicIn, request: Request):
 async def illustrate(body: TopicIn, request: Request):
     topic, grade = clean_topic(body.topic), clean_grade(body.grade)
     key = f"draw|{topic}".lower()
-    hit = image_cache.get_fresh(key)
+    hit = draw_cache.get_fresh(key)
     if hit:
         return hit
     if not llm.available():
@@ -275,7 +276,7 @@ async def illustrate(body: TopicIn, request: Request):
         out = await llm.image(prompt)
     except httpx.HTTPError:
         raise HTTPException(502, "The illustrator did not respond. Try again.")
-    image_cache.put(key, out)
+    draw_cache.put(key, out)
     return out
 
 

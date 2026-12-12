@@ -119,7 +119,7 @@
         try {
           const r = await fetch("/api/illustrate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body()) });
           const d = await r.json(); if (!r.ok) throw new Error(d.error);
-          const url = d.url || `data:image/png;base64,${d.b64}`;
+          const url = d.url || `data:${d.mime || "image/png"};base64,${d.b64}`;
           S.images.draw = [{ src: "draw", full: url, thumb: url, title: `AI illustration of ${S.topic}`, site: "Generated with FLUX", page: "", license: "AI-generated" }];
           if (token === S.token && S.src === "draw") renderImages();
         } catch (e) { $("#stage").innerHTML = `<div class="msg err">${esc(e.message || "Couldn't draw that.")}</div>`; }
