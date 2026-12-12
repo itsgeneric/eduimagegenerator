@@ -188,13 +188,16 @@ async def explain(body: TopicIn, request: Request):
         )
         acc = ""
         try:
-            async for d in llm.stream([{"role": "user", "content": prompt}], max_tokens=600, temperature=0.4):
+            async for d in llm.stream([{"role": "user", "content": prompt}], max_tokens=1500, temperature=0.4):
                 acc += d
                 if acc.strip().startswith("NOT_A_TOPIC"):
                     continue
                 yield f"event: delta\ndata: {json.dumps({'text': d})}\n\n"
         except httpx.HTTPError:
             yield f"event: error\ndata: {json.dumps({'msg': 'The explanation service did not respond. Try again.'})}\n\n"
+            return
+        if not acc.strip():
+            yield f"event: error\ndata: {json.dumps({'msg': 'The explanation came back empty. Please try again.'})}\n\n"
             return
         if acc.strip().startswith("NOT_A_TOPIC"):
             yield f"event: error\ndata: {json.dumps({'msg': 'That does not look like a school topic. Try something like “Water cycle” or “Mughal Empire”.'})}\n\n"
@@ -242,7 +245,7 @@ async def study(body: TopicIn, request: Request):
         'If the topic is not something a school student could reasonably study, reply {"refuse": true}.'
     )
     try:
-        raw = await llm.complete([{"role": "user", "content": prompt}], max_tokens=1400, temperature=0.4, json_mode=True)
+        raw = await llm.complete([{"role": "user", "content": prompt}], max_tokens=3000, temperature=0.4, json_mode=True)
     except httpx.HTTPError:
         raise HTTPException(502, "The study service did not respond. Try again.")
     d = llm.parse_json(raw)
