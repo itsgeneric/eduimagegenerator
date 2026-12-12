@@ -200,3 +200,14 @@ button,input,select{font:inherit;color:inherit}
   #print-area .line{border-bottom:1px solid #999;height:18pt}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+
+/* action chips */
+.acts-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ex-acts{margin:-4px 0 14px}
+.chip{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);font:600 .8rem Inter,sans-serif;text-decoration:none;cursor:pointer;transition:all .18s}
+.chip:hover{border-color:var(--p);color:var(--p);transform:translateY(-1px)}
+.chip[aria-pressed=true]{background:var(--p);border-color:var(--p);color:#fff}
+.chip[hidden]{display:none}
+.surprise{position:relative;margin-top:14px;border:0;background:none;color:var(--p);font:650 .92rem Inter,sans-serif;cursor:pointer;padding:6px 10px;border-radius:10px}
+.surprise:hover{background:var(--ps)}
+@media (max-width:600px){.t-actions{flex-wrap:wrap}.t-actions .btn{flex:1 1 auto}}

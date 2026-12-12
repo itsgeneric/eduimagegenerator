@@ -11,8 +11,28 @@
 <link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css">
 <script>try{var t=localStorage.getItem("lumen-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<style id="netbar-css">
+.netbar{position:relative;z-index:60;display:flex;align-items:center;gap:14px;height:34px;padding:0 16px;background:#0b0d13;color:#c9cede;font:500 12.5px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em;border-bottom:1px solid #1d2130;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.netbar::-webkit-scrollbar{display:none}
+.netbar a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:7px;height:100%;transition:color .15s}
+.netbar a:hover{color:#fff}
+.netbar .nb-me{font-weight:650;color:#fff}
+.netbar .nb-mark{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#1b5fc4,#6d4bd8);color:#fff;font:700 9.5px/1 Inter,sans-serif;letter-spacing:.02em}
+.netbar .nb-sep{width:1px;height:14px;background:#2a2f40;flex:none}
+.netbar .nb-links{display:flex;align-items:center;gap:4px;height:100%}
+.netbar .nb-links a{padding:0 9px;border-radius:7px;height:24px}
+.netbar .nb-links a:hover{background:#171b27}
+.netbar .nb-links a[aria-current=page]{background:#1a2033;color:#fff;box-shadow:inset 0 0 0 1px #2c3550}
+.netbar .nb-links a[aria-current=page]::before{content:"";width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+.netbar .nb-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.netbar .nb-code{padding:0 10px;height:22px;border:1px solid #2a2f40;border-radius:7px}
+.netbar .nb-code:hover{border-color:#4a5372}
+@media (max-width:640px){.netbar .nb-right .nb-cv{display:none}.netbar{gap:10px;padding:0 12px}}
+@media print{.netbar{display:none}}
+</style>
 </head>
 <body>
+<nav class="netbar" id="netbar" aria-label="Anirudh R: sites"><a class="nb-me" href="https://anirudhr.me" title="Research, publications and CV"><span class="nb-mark" aria-hidden="true">AR</span>Anirudh R</a><span class="nb-sep" aria-hidden="true"></span><span class="nb-links"><a href="https://anirudhr.tech">Projects</a><a href="https://ragqrag.anirudhr.tech">RAGQRAG</a><a href="https://chatbot.anirudhr.tech">Siteseer</a><a href="https://edu.anirudhr.tech" aria-current="page">Lumen</a></span><span class="nb-right"><a class="nb-cv" href="https://anirudhr.me/assets/cv/AnirudhRaju_CV.pdf">CV</a><a class="nb-code" href="https://github.com/itsgeneric/eduimagegenerator" title="Source on GitHub">Code ↗</a></span></nav>
 <header class="top">
   <a class="logo" href="#/" aria-label="Lumen home">
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4f46e5"/><path d="M16 6.5a7 7 0 0 0-4 12.7V22h8v-2.8A7 7 0 0 0 16 6.5Z" fill="#fcd34d"/><path d="M13 24.5h6M14 27h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
@@ -39,6 +59,7 @@
       <button type="submit">Learn it</button>
     </form>
     <div class="popular" id="popular"></div>
+    <button class="surprise" type="button" id="surprise">🎲 Surprise me</button>
   </section>
 
   <section class="tour" aria-label="What you get">
@@ -72,6 +93,8 @@
     <div class="t-head">
       <h1 id="t-title"></h1>
       <div class="t-actions">
+        <button class="btn" type="button" id="rand-topic" title="Open a random topic">🎲 Random</button>
+        <button class="btn" type="button" id="next-topic" title="Next topic in this subject">Next topic →</button>
         <button class="btn" type="button" id="share">Share</button>
         <button class="btn" type="button" id="print">Print worksheet</button>
       </div>
@@ -86,12 +109,14 @@
         </div>
         <div class="stage" id="stage"><div class="sk-img"></div></div>
         <div class="cap" id="cap"></div>
+        <div class="acts-row" id="v-acts" hidden><a class="chip" id="v-full" target="_blank" rel="noopener">⤢ Full size</a><a class="chip" id="v-src" target="_blank" rel="noopener nofollow">Source page ↗</a><button class="chip" type="button" id="v-prev" aria-label="Previous diagram">←</button><button class="chip" type="button" id="v-next" aria-label="Next diagram">→</button></div>
         <div class="thumbs" id="thumbs"></div>
         <p class="note" id="img-note" hidden></p>
       </section>
 
       <section class="card explain" aria-label="Explanation">
         <div class="card-h"><h2>Explained</h2><span class="tag" id="lvl"></span></div>
+        <div class="acts-row ex-acts"><button class="chip" type="button" id="ex-simpler" title="Explain it for a younger student">↓ Simpler</button><button class="chip" type="button" id="ex-deeper" title="Explain it for an older student">↑ Deeper</button><button class="chip" type="button" id="ex-read" aria-pressed="false">🔊 Read aloud</button><button class="chip" type="button" id="ex-copy">⧉ Copy</button></div>
         <div class="md" id="explain"><div class="sk"></div><div class="sk"></div><div class="sk s"></div><div class="sk"></div><div class="sk s"></div></div>
       </section>
     </div>

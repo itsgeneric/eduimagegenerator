@@ -94,7 +94,8 @@
   /* ---------- topic ---------- */
   function openTopic(topic, grade, subject) {
     S.ctrl?.abort(); S.ctrl = new AbortController(); const token = ++S.token;
-    Object.assign(S, { topic, grade, subject, images: { web: null, commons: null, draw: null }, src: "web", sel: 0, study: null });
+    Object.assign(S, { topic, grade, subject, images: { web: null, commons: null, draw: null }, src: "web", sel: 0, study: null, shift: 0 });
+    window.speechSynthesis?.cancel(); $("#ex-read").setAttribute("aria-pressed", "false");
     document.title = `${topic} · Lumen`;
     $("#t-title").textContent = topic;
     $("#lvl").textContent = grade + (subject ? ` · ${subject}` : "");
@@ -106,6 +107,15 @@
     loadStudy(token);
   }
   const body = () => ({ topic: S.topic, grade: S.grade, subject: S.subject });
+  const grades = () => Object.keys(S.topics);
+  const shifted = () => { const g = grades(), i = g.indexOf(S.grade); return i < 0 ? S.grade : g[Math.max(0, Math.min(g.length - 1, i + S.shift))]; };
+  const explainBody = () => ({ ...body(), grade: shifted() });
+  const clean = (t) => t.replace(/^Teacher Approved - /i, "");
+  const randomTopic = (grade) => {
+    const subs = S.topics[grade] || {}, names = Object.keys(subs); if (!names.length) return null;
+    const subject = names[Math.floor(Math.random() * names.length)], list = subs[subject];
+    return { topic: clean(list[Math.floor(Math.random() * list.length)]), grade, subject };
+  };
 
   async function loadImages(src, token) {
     S.src = src; S.sel = 0;
@@ -159,8 +169,37 @@
     img.onerror = () => { if (img.src !== it.thumb) img.src = it.thumb; };
     img.src = it.full;
     $("#stage").replaceChildren(img);
+    const full = $("#v-full"), src = $("#v-src"), n = (S.images[S.src] || []).length;
+    $("#v-acts").hidden = false;
+    full.href = it.full;
+    if (it.full.startsWith("data:")) full.setAttribute("download", `lumen-${S.topic.replace(/\W+/g, "-").toLowerCase()}.jpg`); else full.removeAttribute("download");
+    full.textContent = it.full.startsWith("data:") ? "⇩ Download" : "⤢ Full size";
+    src.hidden = !it.page; if (it.page) src.href = it.page;
+    $("#v-prev").hidden = $("#v-next").hidden = n < 2;
     $("#cap").innerHTML = `<b>${esc(it.title || S.topic)}</b>${it.site ? ` · ${it.page ? `<a href="${esc(it.page)}" target="_blank" rel="noopener nofollow">${esc(it.site)}</a>` : esc(it.site)}` : ""}${it.license ? ` · ${esc(it.license)}` : ""}${it.author ? ` · ${esc(it.author)}` : ""}`;
   }
+  const step = (d) => { const n = (S.images[S.src] || []).length; if (n) { S.sel = (S.sel + d + n) % n; pick(); } };
+  $("#v-next").addEventListener("click", () => step(1));
+  $("#v-prev").addEventListener("click", () => step(-1));
+  $("#ex-simpler").addEventListener("click", () => { if (S.shift > -4) { S.shift -= 2; loadExplain(S.token); } else toast("That's the simplest level"); });
+  $("#ex-deeper").addEventListener("click", () => { if (S.shift < 4) { S.shift += 2; loadExplain(S.token); } else toast("That's the deepest level"); });
+  $("#ex-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(S.explain || $("#explain").innerText); toast("Explanation copied"); } catch (e) {} });
+  $("#ex-read").addEventListener("click", () => {
+    const b = $("#ex-read");
+    if (!("speechSynthesis" in window)) return toast("Read aloud isn't supported in this browser");
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); b.setAttribute("aria-pressed", "false"); return; }
+    const u = new SpeechSynthesisUtterance(`${S.topic}. ${$("#explain").innerText}`);
+    u.rate = 0.98; u.onend = u.onerror = () => b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-pressed", "true"); speechSynthesis.speak(u);
+  });
+  $("#next-topic").addEventListener("click", () => {
+    const list = (S.topics[S.grade] || {})[S.subject];
+    if (!list) { const r = randomTopic(S.grade); if (r) location.hash = topicHash(r.topic, r.grade, r.subject); return; }
+    const names = list.map(clean), i = names.findIndex((t) => t.toLowerCase() === S.topic.toLowerCase());
+    location.hash = topicHash(names[(i + 1) % names.length], S.grade, S.subject);
+  });
+  $("#rand-topic").addEventListener("click", () => { const r = randomTopic(S.grade in S.topics ? S.grade : grades()[3]); if (r) location.hash = topicHash(r.topic, r.grade, r.subject); });
+  $("#surprise").addEventListener("click", () => { const r = randomTopic($("#grade").value); if (r) location.hash = topicHash(r.topic, r.grade, r.subject); });
   $$(".src-tabs button").forEach((b) => b.addEventListener("click", () => {
     $$(".src-tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
     loadImages(b.dataset.src, S.token);
@@ -184,7 +223,8 @@
     let acc = "", pending = false;
     const paint = (fin) => { if (token !== S.token) return; el.innerHTML = md(acc.replace(/^##\s/gm, "### ")); el.classList.toggle("caret", !fin); pending = false; };
     try {
-      await sse("/api/explain", body(), (ev, d) => {
+      $("#lvl").textContent = shifted() + (S.subject ? ` · ${S.subject}` : "") + (S.shift ? (S.shift < 0 ? " · simpler" : " · deeper") : "");
+      await sse("/api/explain", explainBody(), (ev, d) => {
         if (ev === "delta") { acc += d.text; if (!pending) { pending = true; requestAnimationFrame(() => paint(false)); } }
         else if (ev === "error") throw new Error(d.msg);
       }, S.ctrl.signal);

@@ -1,5 +1,7 @@
 # Lumen: see it, get it, remember it
 
+**Live demo: [edu.anirudhr.tech](https://edu.anirudhr.tech)** · All demos: [anirudhr.tech](https://anirudhr.tech) · Research and CV: [anirudhr.me](https://anirudhr.me)
+
 Pick any school topic and get, in one place:
 
 - labelled diagrams, each with its source;
@@ -33,11 +35,13 @@ This is version 2 of my 2025 *Educational Diagram Finder*. The original Flask ap
   - every result is cached for 7 days;
   - per-IP rate limits;
   - daily caps on LLM and image calls, and a monthly SerpAPI cap (the free plan allows 100 searches a month). Once the cap is reached, web search falls back to Wikimedia Commons automatically.
+- **Study controls:** **Simpler** and **Deeper** re-explain the topic two grades down or up; **Read aloud** uses the browser's speech engine; one-click copy; full-size and download buttons for diagrams and illustrations.
+- **Discovery:** **Surprise me** on the home page, plus **Next topic** and **Random** on every topic page.
 - **Interface:** light and dark themes, mobile layout, shareable links (`#/t/Grade 6/Science/Water cycle`), and arrow keys to step through diagrams.
 
 ## Stack
 
-Python 3.12 · FastAPI · httpx · server-sent events. The front end is vanilla HTML/CSS/JS with no build step. Together AI provides the LLM (Llama 3.3 70B) and images (FLUX.1 schnell); any OpenAI-compatible API works. Docker is used for deployment.
+Python 3.12 · FastAPI · httpx · server-sent events. The front end is vanilla HTML/CSS/JS with no build step. Together AI provides the LLM (DeepSeek V4.1 Flash in the live demo) and images (FLUX.2 pro); any OpenAI-compatible API works. Docker is used for deployment.
 
 ## Run it
 
@@ -53,7 +57,8 @@ uvicorn app.main:app --reload
 |---|---|---|
 | `TOGETHER_API_KEY` / `LLM_API_KEY` | none | LLM and image API key |
 | `LLM_BASE_URL` | `https://api.together.xyz/v1` | Any OpenAI-compatible endpoint |
-| `LLM_MODEL` / `IMAGE_MODEL` | Llama 3.3 70B Turbo / FLUX.1 schnell | Models |
+| `LLM_MODEL` / `IMAGE_MODEL` | DeepSeek V4.1 Flash / FLUX.1 schnell (the demo uses FLUX.2 pro) | Models |
+| `LLM_EXTRA` | none | JSON merged into every request, e.g. `{"reasoning":{"enabled":false}}` |
 | `SERP_API_KEY` | none | Google Images via SerpAPI |
 | `SERP_MONTHLY_CAP` | `90` | Stay inside SerpAPI's free plan |
 | `LLM_DAILY_CAP` / `IMAGE_DAILY_CAP` | `2000` / `60` | Daily limits |
